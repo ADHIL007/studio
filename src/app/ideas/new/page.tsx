@@ -17,30 +17,33 @@ export default function NewIdeaPage() {
   const { toast } = useToast();
 
   const handleCreateIdea = (data: Omit<ProjectIdea, 'id' | 'createdAt' | 'updatedAt' | 'stages'> & { customStages?: string[] }) => {
-    const newId = createId(); // Use the centralized createId function
+    const newId = createId(); 
     const now = new Date().toISOString();
     
-    let stages: Stage[];
+    let projectStages: Stage[];
     if (data.customStages && data.customStages.length > 0) {
-      stages = data.customStages.map((name, index) => ({
+      projectStages = data.customStages.map((name, index) => ({
         id: `stage-${newId}-${index}`,
         name,
         completed: false,
         order: index + 1,
       }));
     } else {
-      stages = DEFAULT_STAGES.map((stage, index) => ({
+      projectStages = DEFAULT_STAGES.map((stage, index) => ({
         ...stage,
         id: `stage-${newId}-${index}`,
       }));
     }
 
+    // Destructure form data to separate customStages from core ProjectIdea fields
+    const { customStages, ...coreIdeaData } = data;
+
     const newIdea: ProjectIdea = {
-      ...data,
+      ...coreIdeaData, // Contains title, description, tags, priority, status
       id: newId,
       createdAt: now,
       updatedAt: now,
-      stages,
+      stages: projectStages, // Use the correctly built stages array
     };
 
     const ideasFromCookie = getCookie(COOKIE_NAME);
