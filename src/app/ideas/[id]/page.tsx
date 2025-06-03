@@ -1,18 +1,18 @@
+
 "use client";
 
 import * as React from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { ProjectIdea, Stage, Status } from '@/types';
-import { MOCK_IDEAS } from '@/lib/mock-data'; // Using mock data for now
+import type { ProjectIdea, Stage, Status, Priority } from '@/types'; // Added Priority
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Edit, Trash2, CheckCircle, Circle, PlusCircle, GripVertical, Save } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, CheckCircle, Circle, PlusCircle, GripVertical, Save, Loader2 } from 'lucide-react'; // Added Loader2
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { StatusBadge } from '@/components/ideas/status-badge';
-import { PRIORITIES, STATUSES, DEFAULT_STAGES } from '@/lib/constants';
+import { PRIORITIES, STATUSES } from '@/lib/constants';
 import {
   Select,
   SelectContent,
@@ -23,9 +23,9 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
+import { getCookie, setCookie } from '@/lib/cookie-utils';
 
-// Helper function to find an idea by ID from mock data
-const getIdeaById = (id: string): ProjectIdea | undefined => MOCK_IDEAS.find(idea => idea.id === id);
+const COOKIE_NAME = 'projectIdeas';
 
 export default function IdeaDetailPage() {
   const router = useRouter();
@@ -37,23 +37,46 @@ export default function IdeaDetailPage() {
   const [editableIdea, setEditableIdea] = React.useState<Partial<ProjectIdea>>({});
   const [isEditingNotes, setIsEditingNotes] = React.useState(false);
   const [isEditingStages, setIsEditingStages] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
     if (id) {
-      const foundIdea = getIdeaById(id);
+      setLoading(true);
+      const ideasFromCookie = getCookie(COOKIE_NAME);
+      let allIdeas: ProjectIdea[] = [];
+      if (ideasFromCookie) {
+        try {
+          allIdeas = JSON.parse(ideasFromCookie);
+        } catch (e) {
+          console.error("Error parsing ideas from cookie:", e);
+          toast({ title: "Error", description: "Could not load ideas.", variant: "destructive" });
+          router.push('/');
+          return;
+        }
+      }
+      
+      const foundIdea = allIdeas.find(i => i.id === id);
       if (foundIdea) {
         setIdea(foundIdea);
-        setEditableIdea({ ...foundIdea, tags: [...foundIdea.tags], stages: foundIdea.stages.map(s => ({...s})) });
+        setEditableIdea({ 
+          ...foundIdea, 
+          tags: Array.isArray(foundIdea.tags) ? [...foundIdea.tags] : [], 
+          stages: foundIdea.stages ? foundIdea.stages.map(s => ({...s})) : []
+        });
       } else {
-        // Handle idea not found, e.g., redirect or show error
         toast({ title: "Error", description: "Idea not found.", variant: "destructive" });
         router.push('/');
       }
+      setLoading(false);
     }
   }, [id, router, toast]);
 
-  if (!idea || !editableIdea.stages) { // Ensure editableIdea.stages is initialized
+  if (loading) {
     return <div className="container mx-auto p-8 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto" /> Loading idea details...</div>;
+  }
+
+  if (!idea || !editableIdea.stages) { 
+    return <div className="container mx-auto p-8 text-center">Idea data is not available.</div>;
   }
   
   const handleInputChange = (field: keyof ProjectIdea, value: any) => {
@@ -91,21 +114,41 @@ export default function IdeaDetailPage() {
     }));
   };
 
-
   const handleSaveChanges = () => {
-    // In a real app, this would save to a backend/localStorage
-    // For mock data, we update the MOCK_IDEAS array
-    const ideaIndex = MOCK_IDEAS.findIndex(i => i.id === id);
+    const ideasFromCookie = getCookie(COOKIE_NAME);
+    let allIdeas: ProjectIdea[] = [];
+    if (ideasFromCookie) {
+      try {
+        allIdeas = JSON.parse(ideasFromCookie);
+      } catch (e) {
+        console.error("Error parsing ideas from cookie during save:", e);
+        toast({ title: "Error", description: "Could not save changes due to data inconsistency.", variant: "destructive" });
+        return;
+      }
+    }
+
+    const ideaIndex = allIdeas.findIndex(i => i.id === id);
     if (ideaIndex !== -1) {
-      const updatedIdea = { 
-        ...MOCK_IDEAS[ideaIndex], 
-        ...editableIdea, 
+      const currentIdea = allIdeas[ideaIndex];
+      const updatedIdea: ProjectIdea = {
+        ...currentIdea,
+        ...editableIdea,
         updatedAt: new Date().toISOString(),
-        tags: Array.isArray(editableIdea.tags) ? editableIdea.tags : (typeof editableIdea.tags === 'string' ? editableIdea.tags.split(',').map(t=>t.trim()) : MOCK_IDEAS[ideaIndex].tags),
-        stages: editableIdea.stages || MOCK_IDEAS[ideaIndex].stages,
-      } as ProjectIdea;
-      MOCK_IDEAS[ideaIndex] = updatedIdea;
+        // Ensure tags are properly formatted as an array of strings
+        tags: Array.isArray(editableIdea.tags) 
+              ? editableIdea.tags 
+              : (typeof editableIdea.tags === 'string' 
+                  ? editableIdea.tags.split(',').map(t => t.trim()).filter(t => t) 
+                  : currentIdea.tags),
+        stages: editableIdea.stages || currentIdea.stages,
+      } as ProjectIdea; // Type assertion
+      
+      allIdeas[ideaIndex] = updatedIdea;
+      setCookie(COOKIE_NAME, JSON.stringify(allIdeas), 7);
       setIdea(updatedIdea); // Update local state for display
+    } else {
+      toast({ title: "Error", description: "Could not find idea to update.", variant: "destructive" });
+      return;
     }
     toast({ title: "Success", description: "Changes saved."});
     setIsEditingNotes(false);
@@ -124,7 +167,6 @@ export default function IdeaDetailPage() {
       </Button>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Panel (col-span-2) */}
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
@@ -175,7 +217,7 @@ export default function IdeaDetailPage() {
             </CardHeader>
             <CardContent>
               {editableIdea.stages?.map((stage) => (
-                <div key={stage.id} className="flex items-center justify-between mb-2 p-3 rounded-md border bg-card hover:bg-accent/50">
+                <div key={stage.id} className="flex items-center justify-between mb-2 p-3 rounded-md border bg-card hover:bg-accent/10">
                   {isEditingStages ? (
                      <Input 
                         value={stage.name}
@@ -214,7 +256,6 @@ export default function IdeaDetailPage() {
           </Card>
         </div>
 
-        {/* Right Panel (col-span-1) */}
         <div className="lg:col-span-1 space-y-6">
           <Card>
             <CardHeader>
@@ -264,11 +305,16 @@ export default function IdeaDetailPage() {
                 <Label htmlFor="tagsDetail" className="text-xs text-muted-foreground">Tags (comma-separated)</Label>
                 <Input 
                   id="tagsDetail"
-                  value={Array.isArray(editableIdea.tags) ? editableIdea.tags.join(', ') : editableIdea.tags}
+                  value={Array.isArray(editableIdea.tags) ? editableIdea.tags.join(', ') : (typeof editableIdea.tags === 'string' ? editableIdea.tags : '')}
                   onChange={(e) => handleInputChange('tags', e.target.value)}
                 />
                  <div className="flex flex-wrap gap-1 mt-2">
-                  {(Array.isArray(editableIdea.tags) ? editableIdea.tags : (typeof editableIdea.tags === 'string' ? editableIdea.tags.split(',').map(t=>t.trim()) : [])).map(tag => (
+                  {(Array.isArray(editableIdea.tags) 
+                    ? editableIdea.tags 
+                    : (typeof editableIdea.tags === 'string' 
+                        ? editableIdea.tags.split(',').map(t=>t.trim()).filter(t => t) 
+                        : [])
+                  ).map(tag => (
                     tag && <Badge key={tag} variant="secondary">{tag}</Badge>
                   ))}
                 </div>
@@ -284,7 +330,6 @@ export default function IdeaDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Placeholder for History */}
           <Card>
             <CardHeader><CardTitle className="font-headline text-xl">History</CardTitle></CardHeader>
             <CardContent><p className="text-muted-foreground">Activity log coming soon.</p></CardContent>
@@ -294,22 +339,3 @@ export default function IdeaDetailPage() {
     </div>
   );
 }
-
-// Basic Loader component
-const Loader2 = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-  </svg>
-);
-

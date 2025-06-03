@@ -1,10 +1,11 @@
+
 import type { ProjectIdea } from '@/types';
 import { DEFAULT_STAGES } from './constants';
 
 let ideaCounter = 0;
-const createId = () => `idea-${Date.now()}-${ideaCounter++}`;
+export const createId = (): string => `idea-${Date.now()}-${ideaCounter++}-${Math.random().toString(36).substr(2, 9)}`;
 
-export const MOCK_IDEAS: ProjectIdea[] = [
+export const INITIAL_MOCK_IDEAS: ProjectIdea[] = [
   {
     id: createId(),
     title: "AI-Powered Code Review Tool",
@@ -14,7 +15,7 @@ export const MOCK_IDEAS: ProjectIdea[] = [
     status: "In Progress",
     stages: DEFAULT_STAGES.map((stage, index) => ({ 
       ...stage, 
-      id: `stage-${index + 1}`,
+      id: `stage-mock-1-${index + 1}`,
       completed: index < 2 // First two stages completed
     })),
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), // 5 days ago
@@ -28,7 +29,7 @@ export const MOCK_IDEAS: ProjectIdea[] = [
     tags: ["web development", "portfolio", "nextjs", "tailwindcss"],
     priority: 2,
     status: "Queued",
-    stages: DEFAULT_STAGES.map((stage, index) => ({ ...stage, id: `stage-${index + 1}` })),
+    stages: DEFAULT_STAGES.map((stage, index) => ({ ...stage, id: `stage-mock-2-${index + 1}` })),
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(), // 2 days ago
     updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(),
   },
@@ -41,7 +42,7 @@ export const MOCK_IDEAS: ProjectIdea[] = [
     status: "Paused",
     stages: DEFAULT_STAGES.map((stage, index) => ({ 
       ...stage, 
-      id: `stage-${index + 1}`,
+      id: `stage-mock-3-${index + 1}`,
       completed: index < 1 // First stage completed
     })),
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 10).toISOString(), // 10 days ago
@@ -54,7 +55,7 @@ export const MOCK_IDEAS: ProjectIdea[] = [
     tags: ["open source", "documentation", "linter", "markdown"],
     priority: 2,
     status: "Completed",
-    stages: DEFAULT_STAGES.map((stage, index) => ({ ...stage, id: `stage-${index + 1}`, completed: true })),
+    stages: DEFAULT_STAGES.map((stage, index) => ({ ...stage, id: `stage-mock-4-${index + 1}`, completed: true })),
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 30).toISOString(), // 30 days ago
     updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 7).toISOString(), // 7 days ago
   },

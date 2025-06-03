@@ -1,9 +1,10 @@
+
 "use client";
 
 import * as React from 'react';
 import Link from 'next/link';
 import type { ProjectIdea, Status } from '@/types';
-import { MOCK_IDEAS } from '@/lib/mock-data';
+import { INITIAL_MOCK_IDEAS } from '@/lib/mock-data'; // Changed to INITIAL_MOCK_IDEAS
 import { STATUSES } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import { IdeaCard } from '@/components/dashboard/idea-card';
@@ -17,10 +18,34 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getCookie, setCookie } from '@/lib/cookie-utils';
+import { Loader2 } from 'lucide-react'; // Assuming Loader2 is available or define it
+
+const COOKIE_NAME = 'projectIdeas';
 
 export default function HomePage() {
-  const [ideas, setIdeas] = React.useState<ProjectIdea[]>(MOCK_IDEAS);
+  const [ideas, setIdeas] = React.useState<ProjectIdea[]>([]);
+  const [loading, setLoading] = React.useState(true);
   const [filterStatus, setFilterStatus] = React.useState<Status | "All">("All");
+
+  React.useEffect(() => {
+    const ideasFromCookie = getCookie(COOKIE_NAME);
+    if (ideasFromCookie) {
+      try {
+        setIdeas(JSON.parse(ideasFromCookie));
+      } catch (e) {
+        console.error("Error parsing ideas from cookie:", e);
+        // If parsing fails, initialize with mock data and set cookie
+        setIdeas(INITIAL_MOCK_IDEAS);
+        setCookie(COOKIE_NAME, JSON.stringify(INITIAL_MOCK_IDEAS), 7);
+      }
+    } else {
+      // No cookie found, initialize with mock data and set cookie
+      setIdeas(INITIAL_MOCK_IDEAS);
+      setCookie(COOKIE_NAME, JSON.stringify(INITIAL_MOCK_IDEAS), 7);
+    }
+    setLoading(false);
+  }, []);
 
   const activeProject = React.useMemo(
     () => ideas.find(idea => idea.status === "In Progress"),
@@ -29,10 +54,19 @@ export default function HomePage() {
 
   const filteredIdeas = React.useMemo(() => {
     if (filterStatus === "All") {
-      return ideas.filter(idea => idea.status !== "In Progress"); // Exclude active project from queue if shown separately
+      return ideas.filter(idea => idea.status !== "In Progress"); 
     }
     return ideas.filter(idea => idea.status === filterStatus && idea.status !== "In Progress");
   }, [ideas, filterStatus]);
+
+  if (loading) {
+    return (
+      <div className="container mx-auto p-8 text-center">
+        <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-primary" />
+        <p className="text-lg text-muted-foreground">Loading your brilliant ideas...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto p-4 md:p-6 lg:p-8">

@@ -1,18 +1,23 @@
+
 "use client";
 
 import { IdeaForm } from '@/components/ideas/idea-form';
 import { useRouter } from 'next/navigation';
 import type { ProjectIdea, Stage } from '@/types';
-import { MOCK_IDEAS } from '@/lib/mock-data'; // Temporary: to add to mock data
+import { createId } from '@/lib/mock-data'; // Use createId from mock-data
 import { DEFAULT_STAGES } from '@/lib/constants';
 import { useToast } from '@/hooks/use-toast';
+import { getCookie, setCookie } from '@/lib/cookie-utils';
+import * as React from 'react';
+
+const COOKIE_NAME = 'projectIdeas';
 
 export default function NewIdeaPage() {
   const router = useRouter();
   const { toast } = useToast();
 
   const handleCreateIdea = (data: Omit<ProjectIdea, 'id' | 'createdAt' | 'updatedAt' | 'stages'> & { customStages?: string[] }) => {
-    const newId = `idea-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const newId = createId(); // Use the centralized createId function
     const now = new Date().toISOString();
     
     let stages: Stage[];
@@ -38,12 +43,19 @@ export default function NewIdeaPage() {
       stages,
     };
 
-    // This is where you would typically send data to a backend or local storage.
-    // For this example, we'll log it and (conceptually) add to MOCK_IDEAS if it were mutable state.
-    // In a real app, MOCK_IDEAS would be replaced by a state management solution.
-    console.log("New Idea Created:", newIdea);
-    MOCK_IDEAS.push(newIdea); // Note: This won't persist across page loads or re-renders effectively without proper state management.
-
+    const ideasFromCookie = getCookie(COOKIE_NAME);
+    let currentIdeas: ProjectIdea[] = [];
+    if (ideasFromCookie) {
+      try {
+        currentIdeas = JSON.parse(ideasFromCookie);
+      } catch (e) {
+        console.error("Error parsing ideas from cookie:", e);
+        // Potentially handle this error, e.g., by re-initializing or showing a message
+      }
+    }
+    
+    const updatedIdeas = [...currentIdeas, newIdea];
+    setCookie(COOKIE_NAME, JSON.stringify(updatedIdeas), 7); // Save for 7 days
 
     toast({
       title: "Idea Created!",
