@@ -12,10 +12,9 @@ export function StatusBadge({ status }: StatusBadgeProps) {
   const colorClass = STATUS_COLORS[status] || "bg-gray-400";
   
   // Determine text color based on background lightness.
-  // "yellow-500", "blue-500", and "red-500" are considered light enough for black text.
-  // Other colors (like green-500 for "Completed" or gray-500 for "Paused") will use white text.
+  // "yellow-500" and "red-500" are considered light enough for black text.
+  // Other colors (like blue-500, green-500, or gray-500) will use white text for better contrast.
   const isLightBg = colorClass.includes("yellow-500") || 
-                    colorClass.includes("blue-500") || 
                     colorClass.includes("red-500");
   const textColorClass = isLightBg ? "text-black" : "text-white";
 
