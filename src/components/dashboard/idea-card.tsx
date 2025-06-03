@@ -4,6 +4,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { StatusBadge } from '@/components/ideas/status-badge';
+import { Badge } from '@/components/ui/badge'; // Added import
 import { Tag, ExternalLink, Edit3, ChevronRight } from 'lucide-react';
 
 interface IdeaCardProps {
