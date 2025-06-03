@@ -56,7 +56,7 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
         <div className="mb-4">
           <h3 className="text-sm font-medium text-muted-foreground mb-2">Stage Progress</h3>
           {totalStagesCount > 0 ? (
-            <div className="flex items-start overflow-x-auto pb-2 pt-1"> {/* Added pt-1 here */}
+            <div className="flex items-start overflow-x-auto pb-2 pt-1">
               {project.stages.map((stage, index) => {
                 const isLastStage = index === totalStagesCount - 1;
                 const isCurrentActiveStage = !stage.completed && (index === 0 || (project.stages[index - 1]?.completed ?? false));
@@ -70,8 +70,8 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
                           stage.completed
                             ? "bg-primary border-primary text-primary-foreground"
                             : isCurrentActiveStage
-                              ? "bg-primary/30 border-primary ring-2 ring-primary ring-offset-2 ring-offset-card animate-pulse"
-                              : "bg-muted border-border",
+                              ? "bg-green-100 dark:bg-green-900/60 border-green-500 ring-2 ring-green-500 ring-offset-2 ring-offset-card animate-pulse"
+                              : "bg-card border-border",
                         )}
                         title={stage.name}
                       >
@@ -83,7 +83,7 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
                           stage.completed
                             ? "text-foreground font-medium"
                             : isCurrentActiveStage
-                              ? "text-primary font-semibold"
+                              ? "text-green-600 dark:text-green-400 font-semibold"
                               : "text-muted-foreground"
                         )}
                         title={stage.name}
@@ -113,7 +113,7 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
           )}
           {!isProjectCompleted && currentStage && (
             <p className="text-sm text-muted-foreground mt-4 text-center break-words">
-              Current Focus: <span className="font-medium text-foreground">{currentStage.name}</span>
+              Current Focus: <span className={cn("font-medium", isProjectCompleted ? "text-green-600 dark:text-green-400" : "text-green-600 dark:text-green-400")}>{currentStage.name}</span>
             </p>
           )}
         </div>
