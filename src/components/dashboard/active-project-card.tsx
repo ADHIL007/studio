@@ -50,36 +50,36 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
             </Link>
           </Button>
         </div>
-        <CardDescription className="text-muted-foreground line-clamp-3">{project.description}</CardDescription> {/* Increased line-clamp for description */}
+        <CardDescription className="text-muted-foreground line-clamp-3">{project.description}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="mb-4">
-          <h3 className="text-sm font-medium text-muted-foreground mb-4">Stage Progress</h3> {/* Reduced mb from 6 to 4 */}
+          <h3 className="text-sm font-medium text-muted-foreground mb-4">Stage Progress</h3>
           {totalStagesCount > 0 ? (
-            <div className="flex items-start overflow-x-auto pb-2"> {/* Removed -mx-1, added small px if needed later */}
+            <div className="flex items-start overflow-x-auto pb-2">
               {project.stages.map((stage, index) => {
                 const isLastStage = index === totalStagesCount - 1;
                 const isCurrentActiveStage = !stage.completed && (index === 0 || (project.stages[index - 1]?.completed ?? false));
 
                 return (
                   <React.Fragment key={stage.id}>
-                    <div className="flex flex-col items-center text-center shrink-0 px-1.5 sm:px-2"> {/* Adjusted padding */}
+                    <div className="flex flex-col items-center text-center shrink-0 px-1.5 sm:px-2">
                       <div
                         className={cn(
                           "h-7 w-7 rounded-full flex items-center justify-center border-2 relative mb-1.5",
                           stage.completed
-                            ? "bg-primary border-primary text-primary-foreground" // Added text-primary-foreground for checkmark
+                            ? "bg-primary border-primary text-primary-foreground"
                             : isCurrentActiveStage
-                              ? "bg-primary/30 border-primary ring-2 ring-primary ring-offset-2 ring-offset-card animate-pulse" // Darker bg for active
-                              : "bg-muted border-border", // Pending stage style
+                              ? "bg-primary/30 border-primary ring-2 ring-primary ring-offset-2 ring-offset-card animate-pulse"
+                              : "bg-muted border-border", 
                         )}
                         title={stage.name}
                       >
-                        {stage.completed && <Check className="h-4 w-4" />} {/* Checkmark color inherited or use text-primary-foreground */}
+                        {stage.completed && <Check className="h-4 w-4" />}
                       </div>
                       <p
                         className={cn(
-                          "text-xs min-w-0 max-w-[5rem] sm:max-w-[6.5rem] truncate leading-tight", // Adjusted max-width, added min-w-0
+                          "text-xs min-w-0 max-w-[4.5rem] sm:max-w-[6rem] truncate leading-tight",
                           stage.completed
                             ? "text-foreground font-medium"
                             : isCurrentActiveStage
@@ -94,9 +94,9 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
                     {!isLastStage && (
                       <div
                         className={cn(
-                          "flex-grow h-[2px] min-w-[1rem] sm:min-w-[1.5rem]", // Adjusted min-width for connector
+                          "flex-grow h-[2px] min-w-[1rem] sm:min-w-[1.5rem]",
                           "mt-[13px]", 
-                          stage.completed ? "bg-primary" : "bg-border" // Connector line color based on prev stage completion
+                          stage.completed ? "bg-primary" : "bg-border"
                         )}
                       />
                     )}
@@ -112,7 +112,7 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
             <p className="text-sm font-medium text-green-500 mt-4 text-center">Project Completed!</p>
           )}
           {!isProjectCompleted && currentStage && (
-            <p className="text-sm text-muted-foreground mt-4 text-center break-words"> {/* Added break-words */}
+            <p className="text-sm text-muted-foreground mt-4 text-center break-words">
               Current Focus: <span className="font-medium text-foreground">{currentStage.name}</span>
             </p>
           )}
