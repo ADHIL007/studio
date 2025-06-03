@@ -33,7 +33,6 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
 
   const completedStagesCount = project.stages.filter(s => s.completed).length;
   const totalStagesCount = project.stages.length;
-  // currentStage is the first stage that is not completed, or the last stage if all are completed.
   const currentStage = project.stages.find(stage => !stage.completed) || (totalStagesCount > 0 ? project.stages[totalStagesCount - 1] : null);
   const isProjectCompleted = totalStagesCount > 0 && completedStagesCount === totalStagesCount;
 
@@ -51,37 +50,36 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
             </Link>
           </Button>
         </div>
-        <CardDescription className="text-muted-foreground">{project.description.substring(0,150)}...</CardDescription>
+        <CardDescription className="text-muted-foreground line-clamp-3">{project.description}</CardDescription> {/* Increased line-clamp for description */}
       </CardHeader>
       <CardContent>
         <div className="mb-4">
-          <h3 className="text-sm font-medium text-muted-foreground mb-6">Stage Progress</h3>
+          <h3 className="text-sm font-medium text-muted-foreground mb-4">Stage Progress</h3> {/* Reduced mb from 6 to 4 */}
           {totalStagesCount > 0 ? (
-            <div className="flex items-start overflow-x-auto pb-2 -mx-1">
+            <div className="flex items-start overflow-x-auto pb-2"> {/* Removed -mx-1, added small px if needed later */}
               {project.stages.map((stage, index) => {
                 const isLastStage = index === totalStagesCount - 1;
-                // isCurrentActiveStage is true if this stage is the first one not completed.
                 const isCurrentActiveStage = !stage.completed && (index === 0 || (project.stages[index - 1]?.completed ?? false));
 
                 return (
                   <React.Fragment key={stage.id}>
-                    <div className="flex flex-col items-center text-center shrink-0 px-2">
+                    <div className="flex flex-col items-center text-center shrink-0 px-1.5 sm:px-2"> {/* Adjusted padding */}
                       <div
                         className={cn(
                           "h-7 w-7 rounded-full flex items-center justify-center border-2 relative mb-1.5",
                           stage.completed
-                            ? "bg-primary border-primary"
+                            ? "bg-primary border-primary text-primary-foreground" // Added text-primary-foreground for checkmark
                             : isCurrentActiveStage
-                              ? "bg-primary/20 border-primary ring-2 ring-primary ring-offset-2 ring-offset-card animate-pulse" // Use ring-offset-card
-                              : "bg-card border-muted-foreground/60", // Use bg-card for pending to contrast with card background
+                              ? "bg-primary/30 border-primary ring-2 ring-primary ring-offset-2 ring-offset-card animate-pulse" // Darker bg for active
+                              : "bg-muted border-border", // Pending stage style
                         )}
                         title={stage.name}
                       >
-                        {stage.completed && <Check className="h-4 w-4 text-primary-foreground" />}
+                        {stage.completed && <Check className="h-4 w-4" />} {/* Checkmark color inherited or use text-primary-foreground */}
                       </div>
                       <p
                         className={cn(
-                          "text-xs w-18 sm:w-24 truncate leading-tight", // Adjusted width
+                          "text-xs min-w-0 max-w-[5rem] sm:max-w-[6.5rem] truncate leading-tight", // Adjusted max-width, added min-w-0
                           stage.completed
                             ? "text-foreground font-medium"
                             : isCurrentActiveStage
@@ -96,11 +94,9 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
                     {!isLastStage && (
                       <div
                         className={cn(
-                          "flex-grow h-[2px] min-w-[1.5rem] sm:min-w-[2rem]", // Adjusted min-width and height
-                          // Vertical alignment: (circle height / 2) - (line height / 2)
-                          // circle h-7 (28px), line h-[2px]. mt = (28/2) - (2/2) = 14 - 1 = 13px. theme(spacing.3) is 12px.
+                          "flex-grow h-[2px] min-w-[1rem] sm:min-w-[1.5rem]", // Adjusted min-width for connector
                           "mt-[13px]", 
-                          stage.completed ? "bg-primary" : "bg-muted-foreground/30"
+                          stage.completed ? "bg-primary" : "bg-border" // Connector line color based on prev stage completion
                         )}
                       />
                     )}
@@ -115,8 +111,8 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
           {isProjectCompleted && (
             <p className="text-sm font-medium text-green-500 mt-4 text-center">Project Completed!</p>
           )}
-          {!isProjectCompleted && currentStage && ( // currentStage here means the stage to focus on
-            <p className="text-sm text-muted-foreground mt-4 text-center">
+          {!isProjectCompleted && currentStage && (
+            <p className="text-sm text-muted-foreground mt-4 text-center break-words"> {/* Added break-words */}
               Current Focus: <span className="font-medium text-foreground">{currentStage.name}</span>
             </p>
           )}
