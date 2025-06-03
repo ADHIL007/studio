@@ -54,9 +54,9 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
       </CardHeader>
       <CardContent>
         <div className="mb-4">
-          <h3 className="text-sm font-medium text-muted-foreground mb-4">Stage Progress</h3>
+          <h3 className="text-sm font-medium text-muted-foreground mb-2">Stage Progress</h3>
           {totalStagesCount > 0 ? (
-            <div className="flex items-start overflow-x-auto pb-2">
+            <div className="flex items-start overflow-x-auto pb-2 pt-1"> {/* Added pt-1 here */}
               {project.stages.map((stage, index) => {
                 const isLastStage = index === totalStagesCount - 1;
                 const isCurrentActiveStage = !stage.completed && (index === 0 || (project.stages[index - 1]?.completed ?? false));
@@ -71,7 +71,7 @@ export function ActiveProjectCard({ project }: ActiveProjectCardProps) {
                             ? "bg-primary border-primary text-primary-foreground"
                             : isCurrentActiveStage
                               ? "bg-primary/30 border-primary ring-2 ring-primary ring-offset-2 ring-offset-card animate-pulse"
-                              : "bg-muted border-border", 
+                              : "bg-muted border-border",
                         )}
                         title={stage.name}
                       >
