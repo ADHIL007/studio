@@ -3,8 +3,9 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation'; // Import usePathname
 import type { ProjectIdea, Status } from '@/types';
-import { INITIAL_MOCK_IDEAS } from '@/lib/mock-data'; // Changed to INITIAL_MOCK_IDEAS
+import { INITIAL_MOCK_IDEAS } from '@/lib/mock-data'; 
 import { STATUSES } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import { IdeaCard } from '@/components/dashboard/idea-card';
@@ -19,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getCookie, setCookie } from '@/lib/cookie-utils';
-import { Loader2 } from 'lucide-react'; // Assuming Loader2 is available or define it
+import { Loader2 } from 'lucide-react'; 
 
 const COOKIE_NAME = 'projectIdeas';
 
@@ -27,25 +28,25 @@ export default function HomePage() {
   const [ideas, setIdeas] = React.useState<ProjectIdea[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [filterStatus, setFilterStatus] = React.useState<Status | "All">("All");
+  const pathname = usePathname(); // Get current pathname
 
   React.useEffect(() => {
+    setLoading(true); // Indicate loading when effect runs
     const ideasFromCookie = getCookie(COOKIE_NAME);
     if (ideasFromCookie) {
       try {
         setIdeas(JSON.parse(ideasFromCookie));
       } catch (e) {
         console.error("Error parsing ideas from cookie:", e);
-        // If parsing fails, initialize with mock data and set cookie
         setIdeas(INITIAL_MOCK_IDEAS);
         setCookie(COOKIE_NAME, JSON.stringify(INITIAL_MOCK_IDEAS), 7);
       }
     } else {
-      // No cookie found, initialize with mock data and set cookie
       setIdeas(INITIAL_MOCK_IDEAS);
       setCookie(COOKIE_NAME, JSON.stringify(INITIAL_MOCK_IDEAS), 7);
     }
     setLoading(false);
-  }, []);
+  }, [pathname]); // Add pathname to dependency array
 
   const activeProject = React.useMemo(
     () => ideas.find(idea => idea.status === "In Progress"),
